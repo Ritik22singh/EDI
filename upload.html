@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NutriAI - Food Image Upload</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9e9e9;
+            border-radius: 10px;
+            display: none;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>NutriAI<br>Food Detection</h2>
+
+    <input type="file" id="imageInput" accept="image/*">
+
+    <button onclick="uploadImage()">Upload & Detect</button>
+
+    <div class="result" id="resultBox"></div>
+</div>
+
+
+<script>
+function uploadImage() {
+    let fileInput = document.getElementById("imageInput");
+    let resultBox = document.getElementById("resultBox");
+
+    if (fileInput.files.length === 0) {
+        alert("Please select an image first!");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("image", fileInput.files[0]);
+
+    fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Received:", data);
+
+        resultBox.style.display = "block";
+
+        resultBox.innerHTML = `
+            <strong>Food:</strong> ${data.food} <br>
+            <strong>Confidence:</strong> ${data.confidence}% <br><br>
+
+            <strong>Nutrition:</strong><br>
+            
+            Calories: ${data.nutrition.calories}<br>
+            Protein: ${data.nutrition.protein_g}g<br>
+            Carbs: ${data.nutrition.carbs_g}g<br>
+            Fat: ${data.nutrition.fat_g}g
+        `;
+    })
+    .catch(err => {
+        console.error("Fetch Error:", err);
+        alert("Could not connect to API.");
+    });
+}
+</script>
+
+</body>
+</html>
